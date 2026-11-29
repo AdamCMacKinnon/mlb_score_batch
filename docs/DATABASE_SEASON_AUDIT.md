@@ -199,7 +199,49 @@ GROUP BY job_type, job_status
 ORDER BY job_type, job_status;
 ```
 
-## 6. Proposed uniqueness direction (not yet approved)
+## 6. Preliminary findings from the supplied live-database exports
+
+The user supplied CSV exports labelled 5.1, 5.2, 5.3, and 5.5. The database environment represented by these exports was not explicitly identified as local or production; treat them as one database snapshot until confirmed.
+
+### 6.1 Columns and types (5.1)
+
+- The exported columns broadly match the TypeORM entity model for the eight tables.
+- The live table types confirm `game_data.game_pk` is an integer primary key candidate; `game_date` is stored as character varying, and `season` is nullable character varying.
+- `pitcher_stats` numeric columns use precision 5 with scales matching the entity definitions (for example innings pitched 5,1; ERA/FIP family 5,2; BABIP against 5,3).
+- `batter_stats` rate and percentage columns use numeric precision 5, scale 3; exit velocity uses 5,1. This matches the intended numeric definitions in the entity.
+- `stuff_plus` metrics are nullable integers, consistent with the current integer-like Stuff+ model.
+- **Potential data-model concern:** every nullable metric in `sc_pitch_percentiles` is stored as integer, including `xwoba`, `xba`, `xslg`, `xiso`, `xobp`, `brl_percent`, `exit_velo`, `fb_velo`, and spin metrics. Several of these are commonly fractional measurements/statistics. The current entity's bare `@Column()` declarations also infer integer for TypeScript `number`. Verify the upstream values and actual stored precision before changing types; this is a strong candidate for a targeted precision review.
+- `batch.job_start` and `job_end` are `timestamp without time zone`, with `now()` defaults. Any interpretation of these timestamps as local time or UTC needs an explicit convention.
+- The export shows the five visible `batch` columns with ordinal positions 2 through 6. Since the first ordinal position is absent from the CSV, confirm whether an omitted first column exists or whether the export shifted ordinal positions before treating this as an entity/schema mismatch.
+
+### 6.2 Constraints and indexes (5.2 and 5.3)
+
+- Primary keys match the entity definitions: `batch.job_id`; `game_data.game_pk`; `pitcher_name.fg_id`; `batter_name.fg_id`; `pitcher_stats.fg_id`; `batter_stats.fg_id`; `stuff_plus.fg_id`; and `sc_pitch_percentiles.xmlbamid`.
+- The constraints export shows primary keys and generated NOT NULL check constraints. No foreign-key constraints or additional unique constraints appear in the supplied output.
+- The index export shows exactly one unique primary-key index per table and no additional indexes.
+- Therefore, the current database confirms the central historical-data limitation: pitcher/batter/stuff+ are unique by player only, and Statcast percentiles are unique by MLBAM player ID only, not by season/year.
+- No additional query indexes were found for common date/season lookups. Whether these are needed depends on actual query patterns and row volumes.
+
+### 6.3 Batch execution history (5.5)
+
+All six job types in the supplied grouped result appear only with `SUCCESS` status:
+
+| Job type | Executions | First recorded run | Last recorded run |
+|---|---:|---|---|
+| `score_updates` | 64,661 | 2026-04-18 13:25:00.166 | 2026-11-29 02:25:00.119 |
+| `pitcher_list_update` | 224 | 2026-04-19 09:00:36.928 | 2026-11-28 10:00:03.160 |
+| `batter_list_update` | 224 | 2026-04-19 11:00:37.953 | 2026-11-28 12:00:06.212 |
+| `pitcher_stats_update` | 224 | 2026-04-19 12:00:24.412 | 2026-11-28 13:00:03.137 |
+| `batter_stats_update` | 225 | 2026-04-19 13:00:31.848 | 2026-11-28 14:00:06.404 |
+| `stuff_plus_update` | 32 | 2026-04-24 10:00:13.811 | 2026-11-27 11:00:03.019 |
+
+This establishes that the batch table contains a substantial execution history, but it does **not** establish that all writes succeeded. The source review found catch-and-log paths that suppress errors below the scheduler, so a recorded `SUCCESS` can be misleading. The timestamp columns lack timezone metadata; the displayed values should not be assigned a timezone without confirming the application's convention.
+
+### 6.4 Missing section 5.4 evidence
+
+No row-count, game-season distribution, or Statcast-year distribution output was supplied for 5.4. The 5.5 CSV is the grouped batch execution summary, not the representative game/player rows. Therefore row volumes, whether `game_data.season` is null/populated, and which `sc_pitch_percentiles.year` values exist remain unknown.
+
+## 7. Proposed uniqueness direction (not yet approved)
 
 | Table | Candidate uniqueness | Decision still needed |
 |---|---|---|
@@ -214,13 +256,16 @@ ORDER BY job_type, job_status;
 
 These are design candidates, not migration instructions. A composite season key is appropriate only if each row represents one canonical record per player per season. If the application needs periodic snapshots during a season, the model needs an additional snapshot/as-of dimension.
 
-## 7. Remaining acceptance work
+## 8. Remaining acceptance work
 
 - [x] Code-defined table inventory and source-level date/season classification documented.
-- [ ] Compare live local schema with TypeORM entity definitions.
-- [ ] Compare live production schema with local schema (without exposing credentials).
-- [ ] Inspect representative rows and establish which existing rows have defensible season provenance.
-- [ ] Document per-table uniqueness rules after confirming actual data and intended snapshot semantics.
+- [x] Compare supplied database columns/types with TypeORM entity definitions (subject to the batch ordinal-position export anomaly).
+- [x] Confirm supplied primary keys and index definitions.
+- [ ] Confirm whether supplied exports are local or production and compare the other environment.
+- [ ] Obtain row counts, game-season coverage, and Statcast year distribution (5.4).
+- [ ] Inspect representative game and player rows (5.5 queries 1–5; not present in the supplied CSV).
+- [ ] Establish which existing player-stat rows have defensible season provenance.
+- [ ] Document final per-table uniqueness rules after confirming actual data and intended snapshot semantics.
 - [ ] Decide how to preserve unassignable legacy rows without fabricating a season.
 
-**Current conclusion:** no schema migration or historical season backfill should be started until the live inspection output and source-data provenance have been reviewed.
+**Current conclusion:** no schema migration or historical season backfill should be started until the missing row/season data and source-data provenance have been reviewed.
