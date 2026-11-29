@@ -237,9 +237,30 @@ All six job types in the supplied grouped result appear only with `SUCCESS` stat
 
 This establishes that the batch table contains a substantial execution history, but it does **not** establish that all writes succeeded. The source review found catch-and-log paths that suppress errors below the scheduler, so a recorded `SUCCESS` can be misleading. The timestamp columns lack timezone metadata; the displayed values should not be assigned a timezone without confirming the application's convention.
 
-### 6.4 Missing section 5.4 evidence
+### 6.4 Row counts and date/season coverage (5.4.1 and 5.4.2)
 
-No row-count, game-season distribution, or Statcast-year distribution output was supplied for 5.4. The 5.5 CSV is the grouped batch execution summary, not the representative game/player rows. Therefore row volumes, whether `game_data.season` is null/populated, and which `sc_pitch_percentiles.year` values exist remain unknown.
+The user subsequently supplied the two available 5.4 result exports:
+
+| Table | Rows |
+|---|---:|
+| `batch` | 65,591 |
+| `game_data` | 2,179 |
+| `pitcher_name` | 464 |
+| `batter_name` | 1,472 |
+| `pitcher_stats` | 464 |
+| `batter_stats` | 1,472 |
+| `stuff_plus` | 464 |
+| `sc_pitch_percentiles` | 0 |
+
+Interpretation:
+
+- `sc_pitch_percentiles` is empty in this database snapshot. This explains why the 5.4 query grouping by `year` and counting `players` returned no rows. There are no existing Statcast percentile rows or year values to preserve in this database. The entity/table design may still need to support future data, but there is no live data migration for this table in this snapshot.
+- The three pitcher tables (`pitcher_name`, `pitcher_stats`, `stuff_plus`) each contain 464 rows. The batter name/stats tables each contain 1,472 rows. These matching counts are consistent with one current row per player in each table, but do not by themselves prove referential completeness or that every player has valid stats.
+- `game_data` contains 2,179 rows.
+- The season aggregation returned one group with `season = NULL`, `first_game_date = 2026-04-18`, `last_game_date = 2026-10-28`, and `games = 2,179`. Thus every game row is in the NULL-season group. The date range is consistent with 2026 games, but this is date-based inference—not a season value persisted in the database. The source-code finding that ingestion does not populate `season` is corroborated by the live data.
+- The row count for `batch` is 65,591, while the six job-type counts in the supplied 5.5 grouped export sum to 65,590. One row is therefore not represented by those six exported groups. Investigate whether the 5.5 export omitted a group (for example, an unexpected/null job type or status) or whether the exports were taken at slightly different times.
+
+The 5.5 CSV is still only the grouped batch execution summary, not the representative game/player rows. Those samples remain outstanding.
 
 ## 7. Proposed uniqueness direction (not yet approved)
 
@@ -262,7 +283,7 @@ These are design candidates, not migration instructions. A composite season key 
 - [x] Compare supplied database columns/types with TypeORM entity definitions (subject to the batch ordinal-position export anomaly).
 - [x] Confirm supplied primary keys and index definitions.
 - [ ] Confirm whether supplied exports are local or production and compare the other environment.
-- [ ] Obtain row counts, game-season coverage, and Statcast year distribution (5.4).
+- [x] Obtain row counts, game-season coverage, and Statcast year distribution (5.4.1–5.4.3); Statcast table is empty and all game rows have NULL season.
 - [ ] Inspect representative game and player rows (5.5 queries 1–5; not present in the supplied CSV).
 - [ ] Establish which existing player-stat rows have defensible season provenance.
 - [ ] Document final per-table uniqueness rules after confirming actual data and intended snapshot semantics.
