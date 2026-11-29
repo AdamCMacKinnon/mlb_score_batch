@@ -283,11 +283,13 @@ These are design candidates, not migration instructions. A composite season key 
 - [x] Compare supplied database columns/types with TypeORM entity definitions (subject to the batch ordinal-position export anomaly).
 - [x] Confirm supplied primary keys and index definitions.
 - [x] Confirm supplied exports are from production.
-- [ ] Inspect the local database and compare its schema/data with production.
+- [x] Local database comparison deemed unnecessary for this audit; the user can rebuild the disposable local database from scratch and synchronize the schema from NestJS if needed.
 - [x] Obtain row counts, game-season coverage, and Statcast year distribution (5.4.1–5.4.3); Statcast table is empty and all game rows have NULL season.
 - [ ] Inspect representative game and player rows (5.5 queries 1–5; not present in the supplied CSV).
 - [ ] Establish which existing player-stat rows have defensible season provenance.
 - [ ] Document final per-table uniqueness rules after confirming actual data and intended snapshot semantics.
 - [ ] Decide how to preserve unassignable legacy rows without fabricating a season.
 
-**Current conclusion:** no schema migration or historical season backfill should be started until the missing row/season data and source-data provenance have been reviewed.
+**Local-environment note:** The user does not require a local-vs-production comparison. The local database can be treated as rebuildable/disposable and recreated from scratch with the NestJS TypeORM schema synchronization workflow if needed. This does not change the production safety requirement: do not enable `synchronize` against production; use reviewed, versioned migrations for production schema changes.
+
+**Current conclusion:** no production schema migration or historical season backfill should be started until the remaining representative-row evidence, player-stat provenance, and snapshot semantics have been reviewed.
