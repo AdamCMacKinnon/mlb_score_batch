@@ -258,7 +258,7 @@ Interpretation:
 - The three pitcher tables (`pitcher_name`, `pitcher_stats`, `stuff_plus`) each contain 464 rows. The batter name/stats tables each contain 1,472 rows. These matching counts are consistent with one current row per player in each table, but do not by themselves prove referential completeness or that every player has valid stats.
 - `game_data` contains 2,179 rows.
 - The season aggregation returned one group with `season = NULL`, `first_game_date = 2026-04-18`, `last_game_date = 2026-10-28`, and `games = 2,179`. Thus every game row is in the NULL-season group. The date range is consistent with 2026 games, but this is date-based inference—not a season value persisted in the database. The source-code finding that ingestion does not populate `season` is corroborated by the live data.
-- The row count for `batch` is 65,591, while the six job-type counts in the supplied 5.5 grouped export sum to 65,590. One row is therefore not represented by those six exported groups. Investigate whether the 5.5 export omitted a group (for example, an unexpected/null job type or status) or whether the exports were taken at slightly different times.
+- The row count for `batch` is 65,591, while the six job-type counts in the supplied 5.5 grouped export sum to 65,590. Treat this as a low-priority reporting anomaly for now; do not spend further audit time reconciling the single-row difference unless it recurs or points to a broader integrity issue. The higher-value follow-up is to redesign batch-run recording and error reporting.
 
 The 5.5 CSV is still only the grouped batch execution summary, not the representative game/player rows. Those samples remain outstanding.
 
@@ -289,6 +289,8 @@ These are design candidates, not migration instructions. A composite season key 
 - [ ] Establish which existing player-stat rows have defensible season provenance.
 - [ ] Document final per-table uniqueness rules after confirming actual data and intended snapshot semantics.
 - [ ] Decide how to preserve unassignable legacy rows without fabricating a season.
+
+**Batch observability follow-up:** The one-row discrepancy between the batch table count and grouped execution counts is explicitly deprioritized as a likely anomaly. The follow-on work should focus on a better batch execution record and reliable error logging/status semantics, rather than reconciling this isolated count. Existing Trello work items cover this: [Standardize batch-job execution contract](https://trello.com/c/8JmpXvuX/14-standardize-batch-job-execution-contract) and [Propagate ingestion and persistence failures](https://trello.com/c/L3GUkpjQ).
 
 **Local-environment note:** The user does not require a local-vs-production comparison. The local database can be treated as rebuildable/disposable and recreated from scratch with the NestJS TypeORM schema synchronization workflow if needed. This does not change the production safety requirement: do not enable `synchronize` against production; use reviewed, versioned migrations for production schema changes.
 
