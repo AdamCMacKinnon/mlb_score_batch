@@ -201,7 +201,7 @@ ORDER BY job_type, job_status;
 
 ## 6. Preliminary findings from the supplied live-database exports
 
-The user supplied CSV exports labelled 5.1, 5.2, 5.3, and 5.5. The database environment represented by these exports was not explicitly identified as local or production; treat them as one database snapshot until confirmed.
+The user confirmed that the supplied CSV exports labelled 5.1–5.5 were taken from the **production PostgreSQL database**. The findings below therefore describe the production snapshot represented by those exports. Local-vs-production comparison remains outstanding.
 
 ### 6.1 Columns and types (5.1)
 
@@ -282,7 +282,8 @@ These are design candidates, not migration instructions. A composite season key 
 - [x] Code-defined table inventory and source-level date/season classification documented.
 - [x] Compare supplied database columns/types with TypeORM entity definitions (subject to the batch ordinal-position export anomaly).
 - [x] Confirm supplied primary keys and index definitions.
-- [ ] Confirm whether supplied exports are local or production and compare the other environment.
+- [x] Confirm supplied exports are from production.
+- [ ] Inspect the local database and compare its schema/data with production.
 - [x] Obtain row counts, game-season coverage, and Statcast year distribution (5.4.1–5.4.3); Statcast table is empty and all game rows have NULL season.
 - [ ] Inspect representative game and player rows (5.5 queries 1–5; not present in the supplied CSV).
 - [ ] Establish which existing player-stat rows have defensible season provenance.
