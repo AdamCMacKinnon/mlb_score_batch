@@ -18,7 +18,6 @@ import { PitcherName } from './Entities/pitcherName.entity';
 import * as cheerio from 'cheerio';
 import { BatterName } from './Entities/batterName.entity';
 import { BatterStats } from './Entities/batterStats.entity';
-import { SeasonConfigService } from './season-config.service';
 
 @Injectable()
 export class DataService {
@@ -37,14 +36,12 @@ export class DataService {
     private batterNameRepository: Repository<BatterName>,
     @InjectRepository(BatterStats)
     private batterStatsRepository: Repository<BatterStats>,
-    private readonly seasonConfigService: SeasonConfigService,
   ) {}
 
   // Method gets scores and run differentials per game
 
-  async getScores(date: any, season: any): Promise<string> {
-    const selectedSeason = this.seasonConfigService.resolveSeason(season);
-    const url = `${baseUrl}/${currentDayEndpoint}&startDate=${date}&endDate=${date}&season=${selectedSeason}`;
+  async getScores(date: any, season?: number): Promise<string> {
+    const url = `${baseUrl}/${currentDayEndpoint}&startDate=${date}&endDate=${date}&season=${season}`;
     try {
       const response: any = await axios.get(url);
       const totalGames = response.data.totalGames;
@@ -75,7 +72,6 @@ export class DataService {
             awayScore,
             awayDiff,
             gameCode,
-            selectedSeason,
           );
         }
         return data;
@@ -95,7 +91,6 @@ export class DataService {
     awayScore: number,
     awayDiff: number,
     gameCode: string,
-    selectedSeason: number,
   ): Promise<void> {
     try {
       const game = this.dataRepository.create({
@@ -108,7 +103,6 @@ export class DataService {
         away_score: awayScore || 0,
         away_diff: awayDiff || 0,
         game_code: gameCode,
-        season: selectedSeason,
       });
       await this.dataRepository.save(game);
     } catch (error) {
