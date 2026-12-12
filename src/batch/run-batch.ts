@@ -60,7 +60,7 @@ async function runBatch() {
     Logger.log(`Running ${jobName} for MLB season ${season}`);
 
     const methodName = JOBS[jobName as JobName];
-    await batchService[methodName](season);
+    await batchService[methodName](season, true);
 
     Logger.log(`${jobName} execution completed.`);
   } catch (error) {

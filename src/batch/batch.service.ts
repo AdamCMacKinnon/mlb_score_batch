@@ -39,7 +39,11 @@ export class BatchService {
       const jobType = JobType.score_update;
       const date = format(new Date(), 'yyyy-LL-dd');
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
-      const getScores = await this.dataService.getScores(date, selectedSeason);
+      const getScores = await this.dataService.getScores(
+        date,
+        selectedSeason,
+        manualRun,
+      );
       const jobStatus =
         getScores.length <= 0 ? JobStatus.blank : JobStatus.success;
       await this.batchJobData(jobType, jobStatus);
@@ -63,7 +67,10 @@ export class BatchService {
     try {
       const jobType = JobType.stuff_plus_update;
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
-      const getStats = await this.dataService.getDailyStuffPlus(selectedSeason);
+      const getStats = await this.dataService.getDailyStuffPlus(
+        selectedSeason,
+        manualRun,
+      );
       const jobStatus =
         getStats.length <= 0 ? JobStatus.blank : JobStatus.success;
       await this.batchJobData(jobType, jobStatus);
@@ -86,8 +93,10 @@ export class BatchService {
     try {
       const jobType = JobType.pitcher_stats_update;
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
-      const getStats =
-        await this.dataService.getDailyPitcherStats(selectedSeason);
+      const getStats = await this.dataService.getDailyPitcherStats(
+        selectedSeason,
+        manualRun,
+      );
       const jobStatus =
         getStats.length <= 0 ? JobStatus.blank : JobStatus.success;
       await this.batchJobData(jobType, jobStatus);
@@ -110,7 +119,7 @@ export class BatchService {
     try {
       const jobType = JobType.pitcher_list_update;
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
-      await this.dataService.updatePitcherList(selectedSeason);
+      await this.dataService.updatePitcherList(selectedSeason, manualRun);
       const jobStatus = JobStatus.success;
       await this.batchJobData(jobType, jobStatus);
       Logger.log('Job Complete');
@@ -134,7 +143,7 @@ export class BatchService {
     try {
       const jobType = JobType.batter_list_update;
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
-      await this.dataService.updateBatterList(selectedSeason);
+      await this.dataService.updateBatterList(selectedSeason, manualRun);
       const jobStatus = JobStatus.success;
       await this.batchJobData(jobType, jobStatus);
       Logger.log('Job Complete');
@@ -158,8 +167,10 @@ export class BatchService {
     try {
       const jobType = JobType.batter_stats_update;
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
-      const getStats =
-        await this.dataService.getDailyBatterStats(selectedSeason);
+      const getStats = await this.dataService.getDailyBatterStats(
+        selectedSeason,
+        manualRun,
+      );
       const jobStatus =
         getStats.length <= 0 ? JobStatus.blank : JobStatus.success;
       await this.batchJobData(jobType, jobStatus);
@@ -174,7 +185,11 @@ export class BatchService {
   }
 
   // runs after every batch job
-  async batchJobData(jobType: JobType, jobStatus: JobStatus) {
+  async batchJobData(
+    jobType: JobType,
+    jobStatus: JobStatus,
+    manualRun = false,
+  ) {
     const jobId = jobIdCreator(jobType);
     try {
       const batch = this.batchRepository.create({
@@ -186,6 +201,9 @@ export class BatchService {
       Logger.log(`${jobType} Completed, Saving Status ${jobStatus} to table`);
     } catch (error) {
       Logger.error(`ERROR INSERTING BATCH DATA: ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 }
