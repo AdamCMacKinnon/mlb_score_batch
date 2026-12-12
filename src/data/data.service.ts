@@ -40,8 +40,8 @@ export class DataService {
 
   // Method gets scores and run differentials per game
 
-  async getScores(date: any): Promise<string> {
-    const url = `${baseUrl}/${currentDayEndpoint}&startDate=${date}&endDate=${date}`;
+  async getScores(date: string, season: number): Promise<any> {
+    const url = `${baseUrl}/${currentDayEndpoint}&startDate=${date}&endDate=${date}&season=${season}`;
     try {
       const response: any = await axios.get(url);
       const totalGames = response.data.totalGames;
@@ -72,6 +72,7 @@ export class DataService {
             awayScore,
             awayDiff,
             gameCode,
+            season,
           );
         }
         return data;
@@ -91,6 +92,7 @@ export class DataService {
     awayScore: number,
     awayDiff: number,
     gameCode: string,
+    season: number,
   ): Promise<void> {
     try {
       const game = this.dataRepository.create({
@@ -103,6 +105,7 @@ export class DataService {
         away_score: awayScore || 0,
         away_diff: awayDiff || 0,
         game_code: gameCode,
+        season,
       });
       await this.dataRepository.save(game);
     } catch (error) {
@@ -110,9 +113,9 @@ export class DataService {
     }
   }
 
-  async updatePitcherList(): Promise<any> {
+  async updatePitcherList(season: number): Promise<any> {
     const isPitcher = true;
-    const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint}`;
+    const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
       const data = response.data.data;
@@ -163,8 +166,8 @@ export class DataService {
     }
   }
 
-  async getDailyStuffPlus(): Promise<any> {
-    const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint}`;
+  async getDailyStuffPlus(season: number): Promise<any> {
+    const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
       const data = response.data.data;
@@ -284,8 +287,8 @@ export class DataService {
   }
 
   // Gets daily pitcher stats
-  async getDailyPitcherStats(): Promise<any> {
-    const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint}`;
+  async getDailyPitcherStats(season: number): Promise<any> {
+    const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
       const data = response.data.data;
@@ -353,8 +356,8 @@ export class DataService {
     }
   }
 
-  async getDailyBatterStats(): Promise<any> {
-    const url = `${fangraphsBaseUrl}/${batterEndpoint}`;
+  async getDailyBatterStats(season: number): Promise<any> {
+    const url = `${fangraphsBaseUrl}/${batterEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
       const data = response.data.data;
@@ -542,9 +545,9 @@ export class DataService {
     }
   }
 
-  async updateBatterList(): Promise<any> {
+  async updateBatterList(season: number): Promise<any> {
     const isPitcher = false;
-    const url = `${fangraphsBaseUrl}/${batterEndpoint}`;
+    const url = `${fangraphsBaseUrl}/${batterEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
       const data = response.data.data;
