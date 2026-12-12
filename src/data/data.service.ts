@@ -40,7 +40,11 @@ export class DataService {
 
   // Method gets scores and run differentials per game
 
-  async getScores(date: string, season: number): Promise<any> {
+  async getScores(
+    date: string,
+    season: number,
+    manualRun = false,
+  ): Promise<any> {
     const url = `${baseUrl}/${currentDayEndpoint}&startDate=${date}&endDate=${date}&season=${season}`;
     try {
       const response: any = await axios.get(url);
@@ -73,12 +77,16 @@ export class DataService {
             awayDiff,
             gameCode,
             season,
+            manualRun,
           );
         }
         return data;
       }
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA SERVICE: ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 
@@ -93,6 +101,7 @@ export class DataService {
     awayDiff: number,
     gameCode: string,
     season: number,
+    manualRun: boolean,
   ): Promise<void> {
     try {
       const game = this.dataRepository.create({
@@ -110,10 +119,13 @@ export class DataService {
       await this.dataRepository.save(game);
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 
-  async updatePitcherList(season: number): Promise<any> {
+  async updatePitcherList(season: number, manualRun = false): Promise<any> {
     const isPitcher = true;
     const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint(season)}`;
     try {
@@ -128,6 +140,9 @@ export class DataService {
       }
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! WHILE UPDATING PITCHER LIST: ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 
@@ -166,7 +181,7 @@ export class DataService {
     }
   }
 
-  async getDailyStuffPlus(season: number): Promise<any> {
+  async getDailyStuffPlus(season: number, manualRun = false): Promise<any> {
     const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
@@ -220,6 +235,7 @@ export class DataService {
             sp_stuff,
             sp_location,
             sp_pitching,
+            manualRun,
           );
         }
 
@@ -227,6 +243,9 @@ export class DataService {
       }
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA SERVICE: ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 
@@ -253,6 +272,7 @@ export class DataService {
     sp_stuff: number,
     sp_location: number,
     sp_pitching: number,
+    manualRun: boolean,
   ): Promise<void> {
     try {
       await this.stuffPlusRepository.upsert(
@@ -283,11 +303,14 @@ export class DataService {
       );
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 
   // Gets daily pitcher stats
-  async getDailyPitcherStats(season: number): Promise<any> {
+  async getDailyPitcherStats(season: number, manualRun = false): Promise<any> {
     const url = `${fangraphsBaseUrl}/${stuffPlusEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
@@ -353,10 +376,13 @@ export class DataService {
       }
     } catch (error) {
       Logger.error(`PITCHER STATS UPDATE ERROR: ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 
-  async getDailyBatterStats(season: number): Promise<any> {
+  async getDailyBatterStats(season: number, manualRun = false): Promise<any> {
     const url = `${fangraphsBaseUrl}/${batterEndpoint(season)}`;
     try {
       const response: any = await axios.get(url);
@@ -426,6 +452,9 @@ export class DataService {
       }
     } catch (error) {
       Logger.error(`BATTER STATS UPDATE ERROR: ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 
@@ -545,7 +574,7 @@ export class DataService {
     }
   }
 
-  async updateBatterList(season: number): Promise<any> {
+  async updateBatterList(season: number, manualRun = false): Promise<any> {
     const isPitcher = false;
     const url = `${fangraphsBaseUrl}/${batterEndpoint(season)}`;
     try {
@@ -560,6 +589,9 @@ export class DataService {
       }
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! WHILE UPDATING BATTER LIST: ${error}`);
+      if (manualRun) {
+        throw error;
+      }
     }
   }
 }
