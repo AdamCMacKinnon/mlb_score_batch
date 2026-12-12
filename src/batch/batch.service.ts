@@ -9,11 +9,13 @@ import { DataService } from '../data/data.service';
 import { Batch } from './Entities/batch.entity';
 import { Repository } from 'typeorm';
 import { jobIdCreator } from '../utils/globals';
+import { SeasonConfigService } from '../data/season-config.service';
 
 @Injectable()
 export class BatchService {
   constructor(
     private dataService: DataService,
+    private seasonConfigService: SeasonConfigService,
     private schedulerRegistry: SchedulerRegistry,
     @InjectRepository(Batch)
     private batchRepository: Repository<Batch>,
@@ -38,7 +40,8 @@ export class BatchService {
     try {
       const jobType = JobType.score_update;
       const date = format(new Date(), 'yyyy-LL-dd');
-      const getScores = await this.dataService.getScores(date);
+      const selectedSeason = this.seasonConfigService.resolveSeason();
+      const getScores = await this.dataService.getScores(date, selectedSeason);
       const getData = this.schedulerRegistry.getCronJob('score_updates');
       getData.start();
       const jobStatus =

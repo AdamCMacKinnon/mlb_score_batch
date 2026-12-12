@@ -30,5 +30,5 @@ export class GameData {
   game_code: string;
 
   @Column({ nullable: true })
-  season: string;
+  season: number;
 }

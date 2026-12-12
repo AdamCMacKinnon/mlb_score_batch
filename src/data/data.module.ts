@@ -10,6 +10,7 @@ import { SCPitchPercentiles } from './Entities/sc_pitch_percentiles.entity';
 import { PitcherName } from './Entities/pitcherName.entity';
 import { BatterName } from './Entities/batterName.entity';
 import { BatterStats } from './Entities/batterStats.entity';
+import { SeasonConfigService } from './season-config.service';
 
 @Module({
   imports: [
@@ -25,6 +26,6 @@ import { BatterStats } from './Entities/batterStats.entity';
     ]),
   ],
   controllers: [],
-  providers: [DataService, BatchService],
+  providers: [DataService, BatchService, SeasonConfigService],
 })
 export class DataModule {}
