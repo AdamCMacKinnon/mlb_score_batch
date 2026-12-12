@@ -46,11 +46,15 @@ export class BatchService {
       );
       const jobStatus =
         getScores.length <= 0 ? JobStatus.blank : JobStatus.success;
-      await this.batchJobData(jobType, jobStatus);
+      await this.batchJobData(jobType, jobStatus, manualRun);
       Logger.log('Job Complete');
     } catch (error) {
       Logger.error('THERE WAS AN ERROR IN BATCH JOB! *** ' + error);
-      await this.batchJobData(JobType.score_update, JobStatus.failure);
+      await this.batchJobData(
+        JobType.score_update,
+        JobStatus.failure,
+        manualRun,
+      );
       if (manualRun) {
         throw error;
       }
@@ -73,11 +77,15 @@ export class BatchService {
       );
       const jobStatus =
         getStats.length <= 0 ? JobStatus.blank : JobStatus.success;
-      await this.batchJobData(jobType, jobStatus);
+      await this.batchJobData(jobType, jobStatus, manualRun);
       Logger.log('Job Complete');
     } catch (error) {
       Logger.error('THERE WAS AN ERROR IN BATCH JOB! *** ' + error);
-      await this.batchJobData(JobType.stuff_plus_update, JobStatus.failure);
+      await this.batchJobData(
+        JobType.stuff_plus_update,
+        JobStatus.failure,
+        manualRun,
+      );
       if (manualRun) {
         throw error;
       }
@@ -99,11 +107,15 @@ export class BatchService {
       );
       const jobStatus =
         getStats.length <= 0 ? JobStatus.blank : JobStatus.success;
-      await this.batchJobData(jobType, jobStatus);
+      await this.batchJobData(jobType, jobStatus, manualRun);
       Logger.log('Job Complete');
     } catch (error) {
       Logger.error('THERE WAS AN ERROR IN BATCH JOB! *** ' + error);
-      await this.batchJobData(JobType.pitcher_stats_update, JobStatus.failure);
+      await this.batchJobData(
+        JobType.pitcher_stats_update,
+        JobStatus.failure,
+        manualRun,
+      );
       if (manualRun) {
         throw error;
       }
@@ -121,13 +133,17 @@ export class BatchService {
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
       await this.dataService.updatePitcherList(selectedSeason, manualRun);
       const jobStatus = JobStatus.success;
-      await this.batchJobData(jobType, jobStatus);
+      await this.batchJobData(jobType, jobStatus, manualRun);
       Logger.log('Job Complete');
     } catch (error) {
       Logger.error(
         `THERE WAS AN ERROR IN BATCH JOB! ${JobType.pitcher_list_update} *** ${error}`,
       );
-      await this.batchJobData(JobType.pitcher_list_update, JobStatus.failure);
+      await this.batchJobData(
+        JobType.pitcher_list_update,
+        JobStatus.failure,
+        manualRun,
+      );
       if (manualRun) {
         throw error;
       }
@@ -145,13 +161,17 @@ export class BatchService {
       const selectedSeason = this.seasonConfigService.resolveSeason(season);
       await this.dataService.updateBatterList(selectedSeason, manualRun);
       const jobStatus = JobStatus.success;
-      await this.batchJobData(jobType, jobStatus);
+      await this.batchJobData(jobType, jobStatus, manualRun);
       Logger.log('Job Complete');
     } catch (error) {
       Logger.error(
         `THERE WAS AN ERROR IN BATCH JOB! ${JobType.batter_list_update} *** ${error}`,
       );
-      await this.batchJobData(JobType.batter_list_update, JobStatus.failure);
+      await this.batchJobData(
+        JobType.batter_list_update,
+        JobStatus.failure,
+        manualRun,
+      );
       if (manualRun) {
         throw error;
       }
@@ -173,11 +193,15 @@ export class BatchService {
       );
       const jobStatus =
         getStats.length <= 0 ? JobStatus.blank : JobStatus.success;
-      await this.batchJobData(jobType, jobStatus);
+      await this.batchJobData(jobType, jobStatus, manualRun);
       Logger.log('Job Complete');
     } catch (error) {
       Logger.error('THERE WAS AN ERROR IN BATCH JOB! *** ' + error);
-      await this.batchJobData(JobType.batter_stats_update, JobStatus.failure);
+      await this.batchJobData(
+        JobType.batter_stats_update,
+        JobStatus.failure,
+        manualRun,
+      );
       if (manualRun) {
         throw error;
       }
