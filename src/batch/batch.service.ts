@@ -35,12 +35,12 @@ export class BatchService {
     name: 'score_updates',
     timeZone: 'America/New_York',
   })
-  async getScoreUpdate() {
+  async getScoreUpdate(season?: number) {
     Logger.log('Starting Score Update Batch Job');
     try {
       const jobType = JobType.score_update;
       const date = format(new Date(), 'yyyy-LL-dd');
-      const selectedSeason = this.seasonConfigService.resolveSeason();
+      const selectedSeason = this.seasonConfigService.resolveSeason(season);
       const getScores = await this.dataService.getScores(date, selectedSeason);
       const getData = this.schedulerRegistry.getCronJob('score_updates');
       getData.start();
@@ -59,11 +59,12 @@ export class BatchService {
     name: 'stuff_plus_update',
     timeZone: 'America/New_York',
   })
-  async getDailyStuffPlus() {
+  async getDailyStuffPlus(season?: number) {
     Logger.log('Starting FG Pitcher Job');
     try {
       const jobType = JobType.stuff_plus_update;
-      const getStats = await this.dataService.getDailyStuffPlus();
+      const selectedSeason = this.seasonConfigService.resolveSeason(season);
+      const getStats = await this.dataService.getDailyStuffPlus(selectedSeason);
       const getData = this.schedulerRegistry.getCronJob('stuff_plus_update');
       getData.start();
       const jobStatus =
@@ -80,11 +81,12 @@ export class BatchService {
     name: 'pitcher_stats_update',
     timeZone: 'America/New_York',
   })
-  async getPitcherStats() {
+  async getPitcherStats(season?: number) {
     Logger.log('Starting Daily Stuff Plus Job');
     try {
       const jobType = JobType.pitcher_stats_update;
-      const getStats = await this.dataService.getDailyPitcherStats();
+      const selectedSeason = this.seasonConfigService.resolveSeason(season);
+      const getStats = await this.dataService.getDailyPitcherStats(selectedSeason);
       const getData = this.schedulerRegistry.getCronJob('pitcher_stats_update');
       getData.start();
       const jobStatus =
@@ -102,11 +104,12 @@ export class BatchService {
     name: 'pitcher_list_update',
     timeZone: 'America/New_York',
   })
-  async getPitcherList() {
+  async getPitcherList(season?: number) {
     Logger.log('Starting Daily Pitcher List Job');
     try {
       const jobType = JobType.pitcher_list_update;
-      await this.dataService.updatePitcherList();
+      const selectedSeason = this.seasonConfigService.resolveSeason(season);
+      await this.dataService.updatePitcherList(selectedSeason);
       const getData = this.schedulerRegistry.getCronJob('pitcher_list_update');
       getData.start();
       const jobStatus = JobStatus.success;
@@ -125,11 +128,12 @@ export class BatchService {
     name: 'batter_list_update',
     timeZone: 'America/New_York',
   })
-  async getBatterList() {
+  async getBatterList(season?: number) {
     Logger.log('Starting Daily Batter List Job');
     try {
       const jobType = JobType.batter_list_update;
-      await this.dataService.updateBatterList();
+      const selectedSeason = this.seasonConfigService.resolveSeason(season);
+      await this.dataService.updateBatterList(selectedSeason);
       const getData = this.schedulerRegistry.getCronJob('batter_list_update');
       getData.start();
       const jobStatus = JobStatus.success;
@@ -148,11 +152,12 @@ export class BatchService {
     name: 'batter_stats_update',
     timeZone: 'America/New_York',
   })
-  async getBatterStats() {
+  async getBatterStats(season?: number) {
     Logger.log('Starting Daily Batter Stats Job');
     try {
       const jobType = JobType.batter_stats_update;
-      const getStats = await this.dataService.getDailyBatterStats();
+      const selectedSeason = this.seasonConfigService.resolveSeason(season);
+      const getStats = await this.dataService.getDailyBatterStats(selectedSeason);
       const getData = this.schedulerRegistry.getCronJob('batter_stats_update');
       getData.start();
       const jobStatus =
