@@ -1,7 +1,8 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
 
 @Entity('stuff_plus')
 export class StuffPlusMetrics {
+  @Unique(['fg_id', 'season'])
   @PrimaryGeneratedColumn('uuid')
   id: string;
   @Column()

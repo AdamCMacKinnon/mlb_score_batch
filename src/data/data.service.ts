@@ -216,6 +216,7 @@ export class DataService {
           await this.writeStuffPlusValues(
             fgId,
             mlbAmId,
+            season,
             sp_s_ch,
             sp_l_ch,
             sp_s_ff,
@@ -253,6 +254,7 @@ export class DataService {
   async writeStuffPlusValues(
     fgId: string,
     mlbAmId: string,
+    season: number,
     sp_s_ch: number,
     sp_l_ch: number,
     sp_s_ff: number,
@@ -279,6 +281,7 @@ export class DataService {
         {
           fg_id: fgId,
           xmlbamid: mlbAmId,
+          season,
           sp_s_ch,
           sp_l_ch,
           sp_s_ff,
@@ -299,7 +302,7 @@ export class DataService {
           sp_location,
           sp_pitching,
         },
-        ['fg_id'],
+        ['fg_id', 'season'],
       );
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
@@ -350,6 +353,7 @@ export class DataService {
           await this.writePitcherStatsValues(
             fgId,
             mlbAmId,
+            season,
             wins,
             loss,
             sv,
@@ -424,6 +428,7 @@ export class DataService {
           await this.writeBatterStatsValues(
             fgId,
             mlbAmId,
+            season,
             g,
             ab,
             pa,
@@ -462,6 +467,7 @@ export class DataService {
   async writeBatterStatsValues(
     fgId: string,
     mlbAmId: string,
+    season: number,
     g: number,
     ab: number,
     pa: number,
@@ -489,6 +495,7 @@ export class DataService {
         {
           fg_id: fgId,
           xmlbamid: mlbAmId,
+          season,
           g,
           ab,
           pa,
@@ -511,7 +518,7 @@ export class DataService {
           o_swing_pct,
           z_swing_pct,
         },
-        ['fg_id'],
+        ['fg_id', 'season'],
       );
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
@@ -522,6 +529,7 @@ export class DataService {
   async writePitcherStatsValues(
     fgId: string,
     mlbAmId: string,
+    season: number,
     wins: number,
     loss: number,
     sv: number,
@@ -547,6 +555,7 @@ export class DataService {
         {
           fg_id: fgId,
           xmlbamid: mlbAmId,
+          season,
           wins,
           loss,
           sv,
@@ -567,7 +576,7 @@ export class DataService {
           x_fip,
           f_war,
         },
-        ['fg_id'],
+        ['fg_id', 'season'],
       );
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
