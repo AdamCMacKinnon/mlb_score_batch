@@ -1,9 +1,11 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('sc_pitch_percentiles')
 export class SCPitchPercentiles {
   // This entity is intentionally left empty as it serves as a marker for the 'sc_pitch_percentiles' table.
-  @PrimaryColumn()
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+  @Column()
   xmlbamid: string;
   @Column()
   season: number;
