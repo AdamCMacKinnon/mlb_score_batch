@@ -7,6 +7,8 @@ export class PitcherStats {
   @Column()
   xmlbamid: string;
   @Column()
+  season: number;
+  @Column()
   wins: number;
   @Column()
   loss: number;

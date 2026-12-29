@@ -6,7 +6,7 @@ export class SCPitchPercentiles {
   @PrimaryColumn()
   xmlbamid: string;
   @Column()
-  year: number;
+  season: number;
   @Column({ nullable: true })
   xwoba: number;
   @Column({ nullable: true })

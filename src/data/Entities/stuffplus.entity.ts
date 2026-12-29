@@ -6,6 +6,8 @@ export class StuffPlusMetrics {
   fg_id: string;
   @Column()
   xmlbamid: string;
+  @Column()
+  season: number;
   @Column({ nullable: true })
   sp_s_ch: number;
   @Column({ nullable: true })
