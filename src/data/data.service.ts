@@ -164,7 +164,7 @@ export class DataService {
             xmlbamid: mlbAmId,
             player_name: cleanName.text(),
           },
-          ['fg_id'],
+          ['fg_id', 'season'],
         );
       } else {
         await this.batterNameRepository.upsert(
@@ -173,7 +173,7 @@ export class DataService {
             xmlbamid: mlbAmId,
             player_name: cleanName.text(),
           },
-          ['fg_id'],
+          ['fg_id', 'season'],
         );
       }
     } catch (error) {
@@ -299,7 +299,7 @@ export class DataService {
           sp_location,
           sp_pitching,
         },
-        ['fg_id'],
+        ['fg_id', 'season'],
       );
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
@@ -511,7 +511,7 @@ export class DataService {
           o_swing_pct,
           z_swing_pct,
         },
-        ['fg_id'],
+        ['fg_id', 'season'],
       );
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
@@ -567,7 +567,7 @@ export class DataService {
           x_fip,
           f_war,
         },
-        ['fg_id'],
+        ['fg_id', 'season'],
       );
     } catch (error) {
       Logger.error(`THERE WAS AN ERROR! IN DATA REPO ${error}`);
